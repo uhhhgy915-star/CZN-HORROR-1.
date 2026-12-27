@@ -132,3 +132,11 @@ NV_ROOF_SUNSET:{t:"17:50",p:"ดาดฟ้าโรงเรียน",bg:"sch
     });
   });
 })();
+
+/* ===== ตอนจบจริงของแต่ละเส้น: ขึ้น TO BE CONTINUED =====
+   เส้น A: EA15 · เส้น B: EB12 (ตั้งไว้ใน story-b-simplified.js) · เส้น C: EC11 · เส้น D: ED9
+   เส้นเอเนีย: ENIA_E2, ENIA_E2_WARM, ENIA_AFTER
+   ฉากจบอื่นที่ไม่ได้อยู่ในรายการนี้ยังขึ้น GAME OVER ตามเดิม (เช่น ENIA_E1, ENIA_E1_COLD) */
+['EA15','EC11','ED9','ENIA_E2','ENIA_E2_WARM','ENIA_AFTER'].forEach(k => {
+  if (SCN[k]) SCN[k].final = true;
+});

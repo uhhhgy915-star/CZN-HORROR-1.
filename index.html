@@ -312,7 +312,7 @@ function toggleSkip(){skip=!skip;if(skip)auto=false;$('#bSkip').classList.toggle
 async function saveNow(){if(!st)return;st.updatedAt=Date.now();st.progress=Math.round(st.seen.length/TOTAL*100);await dbPut(JSON.parse(JSON.stringify(st)))}
 function go(id){const s=SCN[id];if(!s)return;st.currentScene=id;if(s.route)st.route=s.route;if(s.ch)st.chapter=s.ch;if(s.t)st.sceneTime=s.t;if(!st.seen.includes(id))st.seen.push(id);$('#play').dataset.live='1';show_('play');$('#bg').className='bg-'+s.bg;$('#clock').textContent=s.t||'';$('#place').textContent=s.p||'';['over','soon','menuOv'].forEach(x=>$('#'+x).classList.remove('on'));$('#choices').classList.remove('on');choiceOn=false;$('#next').classList.remove('on');saveNow();
   if(s.L&&s.L.length)show_lines(s.L,()=>end(s));else end(s)}
-function end(s){if(s.over){st.gameOver=true;saveNow();retryTo=s.retry;$('#over').classList.add('on');return}
+function end(s){if(s.over&&s.final){st.gameOver=false;saveNow();const sn=$('#soon');if(sn){sn.querySelector('h3').textContent='TO BE CONTINUED';sn.querySelector('p').textContent='จบตอนนี้ ติดตามตอนต่อไป';sn.classList.add('on')}return}if(s.over){st.gameOver=true;saveNow();retryTo=s.retry;$('#over').classList.add('on');return}
   if(s.coming){st.flags.comingSoon=s.route;saveNow();$('#soon').classList.add('on');return}
   if(s.c&&s.c.length){showChoices(s.c);return}
   if(s.n){$('#next').classList.add('on');onDone=()=>go(s.n)}}
@@ -381,6 +381,7 @@ const PRESENCE_URL='';
 <script src="story-b3.js"></script>
 <script src="story-b4.js"></script>
 <script src="story-end-linear.js"></script>
+<script src="story-b-simplified.js"></script>
 <script src="story-enia.js"></script>
 <script src="audio.js"></script>
 <script src="ui.js"></script>
