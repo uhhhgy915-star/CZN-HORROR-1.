@@ -118,6 +118,11 @@ button{font-family:inherit}
 #modal .box.hist-box .hist{max-height:none;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 8px 4px 2px;gap:0}
 #modal .box.hist-box .hist div{padding:12px 4px;font-size:15px;line-height:1.8}
 #modal .box.hist-box .acts{grid-template-columns:1fr;flex:none}
+#modal .box.hist-box{overflow:hidden}
+#modal .box.hist-box #mB{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;margin:0}
+#modal .box.hist-box .hist{min-height:0;overflow-y:auto}
+#modal .box.hist-box .hist div{overflow-wrap:anywhere;word-break:break-word}
+#modal .box.hist-box .acts{flex:none}
 </style>
 </head>
 <body>
@@ -215,6 +220,7 @@ button{font-family:inherit}
     <div class="page-hd" style="justify-content:flex-end"><button class="btn sm" onclick="back()">BACK</button></div>
     <h2 style="letter-spacing:.2em;color:var(--red)">CZN HORROR 1</h2>
     <p style="color:var(--mute);line-height:1.9">Game Design · Narrative · UI/UX · Full-stack<br>CCZNN16<br>Visual Novel · Choice-Based Story<br>เล่นบนมือถือและคอมพิวเตอร์<br><br>ขอบคุณทุกคนที่เล่นมาจนถึงตรงนี้<br>โดเนท 186-2-65779-5 กสิกรไทย</p>
+    <p id="liveCount" style="color:var(--gold);margin-top:18px;min-height:1.5em">กำลังเล่น... คน</p>
   </div>
 </section>
 
@@ -340,6 +346,21 @@ function openMenu(){if(!st)return;choiceOn||$('#menuOv').classList.add('on')}
 function closeMenu(){$('#menuOv').classList.remove('on')}
 function toMenu(){if(st)saveNow();clearTimeout(timer);typing=false;onDone=null;choiceOn=false;auto=false;skip=false;['over','soon','menuOv'].forEach(x=>$('#'+x).classList.remove('on'));$('#play').dataset.live='0';show_('menu')}
 function openHist(){const h=hist.slice(-60).map(([s,t])=>`<div>${s?'<b>'+s+'</b>　':''}${t}</div>`).join('')||'<div>ยังไม่มีประวัติ</div>';$('#mT').textContent='HISTORY';$('#mB').innerHTML=`<div class="hist">${h}</div>`;$('#mOk').textContent='ปิด';$('#mOk').onclick=closeM;$('#modal .box').classList.add('hist-box');$('#modal').classList.add('on');const hb=$('#modal .hist');if(hb)hb.scrollTop=hb.scrollHeight}
+
+/* ===== จำนวนคนที่กำลังเล่น =====
+   ตั้งค่า PRESENCE_URL เป็นที่อยู่ของ presence server (ดูไฟล์ presence-server.js)
+   ถ้าเว้นว่างไว้ ตัวเลขจะไม่อัปเดต */
+const PRESENCE_URL='';
+(function(){
+  const cnt=document.getElementById('liveCount');
+  if(!PRESENCE_URL||!cnt) return;
+  const pid=Math.random().toString(36).slice(2)+Date.now().toString(36);
+  const ping=()=>fetch(PRESENCE_URL+'/ping?id='+pid,{method:'POST',keepalive:true}).catch(()=>{});
+  const update=()=>fetch(PRESENCE_URL+'/count').then(r=>r.json()).then(d=>{cnt.textContent='กำลังเล่น '+d.count+' คน'}).catch(()=>{});
+  ping(); update();
+  setInterval(ping,20000);
+  setInterval(update,15000);
+})();
 </script>
 <script src="story-a.js"></script>
 <script src="story-b.js"></script>
