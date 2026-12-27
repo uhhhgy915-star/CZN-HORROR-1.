@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="CZN HORROR 1 เกม Horror Visual Novel ภาษาไทย แนวจิตวิทยาสยองขวัญ มีตัวเลือกหลายเส้นทาง ระบบเซฟ 3 ช่อง ธีมดำแนวตั้งสำหรับมือถือและคอมพิวเตอร์">
+<title>CZN HORROR 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#b3122e;--red2:#5a0a17;--gold:#c9a24a;--tx:#ece9e3;--mute:#8a8792;--line:#2a2a31}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:var(--tx);font-family:'Sarabun',system-ui,sans-serif}
+#app{position:fixed;inset:0;max-width:520px;margin:0 auto;overflow:hidden;background:#000;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
+.scr.on{display:flex}
+button{font-family:inherit}
+.btn{position:relative;overflow:hidden;background:linear-gradient(180deg,#17171c,#070709);color:var(--tx);border:1px solid #3a3a43;padding:14px 16px;border-radius:4px;font-size:15px;letter-spacing:.08em;cursor:pointer;transition:all .25s;text-align:center}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(179,18,46,.35),transparent);transform:translateX(-100%);transition:transform .5s}
+.btn:hover{border-color:var(--red);box-shadow:0 0 18px rgba(179,18,46,.45);color:#fff}
+.btn:hover::after{transform:translateX(100%)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.3;cursor:not-allowed;box-shadow:none;border-color:#2a2a31}
+.btn:disabled::after{display:none}
+.btn.pri{border-color:var(--red);background:linear-gradient(180deg,var(--red2),#1f0306)}
+.btn.sm{padding:8px 10px;font-size:12px}
+.btn.gold{color:var(--gold);border-color:#6b5524}
+/* ---------- MENU ---------- */
+#menu{background:radial-gradient(ellipse at 50% 30%,#1a0508 0%,#000 60%);justify-content:space-between;padding:8vh 26px 32px;align-items:stretch}
+.brand{text-align:center;margin-top:4vh}
+.brand small{letter-spacing:.5em;color:var(--mute);font-size:11px}
+.brand h1{margin:10px 0 0;font-size:44px;font-weight:700;letter-spacing:.12em;text-shadow:0 0 22px rgba(179,18,46,.7);animation:glow 3s infinite alternate}
+.brand h1 span{color:var(--red)}
+.brand p{margin:8px 0 0;color:var(--mute);font-size:13px;letter-spacing:.2em}
+@keyframes glow{from{text-shadow:0 0 10px rgba(179,18,46,.4)}to{text-shadow:0 0 28px rgba(179,18,46,.9)}}
+.menu-btns{display:flex;flex-direction:column;gap:12px}
+.menu-btns .btn{font-size:16px;padding:16px}
+.foot{text-align:center;color:#55535c;font-size:11px;letter-spacing:.15em}
+/* ---------- PLAY ---------- */
+#play{background:#000}
+#bg{position:absolute;inset:0;transition:background 1.2s ease}
+.bg-school{background:radial-gradient(ellipse at 50% 20%,#2a3340,#0d1015 70%)}
+.bg-hall{background:linear-gradient(180deg,#1c1f24,#08090b)}
+.bg-snk{background:radial-gradient(ellipse at 50% 40%,#0f3a25,#03120a 70%)}
+.bg-ghost{background:radial-gradient(ellipse at 50% 40%,#2b2b33,#050506 70%)}
+.bg-home{background:radial-gradient(ellipse at 50% 30%,#3a2b22,#0b0706 70%)}
+.bg-room{background:radial-gradient(ellipse at 40% 30%,#1b1b28,#030305 70%)}
+.bg-bath{background:radial-gradient(ellipse at 50% 40%,#4a0a10,#060000 70%)}
+.bg-mansion{background:radial-gradient(ellipse at 50% 30%,#1f1d18,#030302 70%)}
+.bg-old{background:radial-gradient(ellipse at 50% 40%,#2a2618,#060503 70%)}
+.bg-black{background:#000}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.9) 100%);animation:flick 6s infinite}
+@keyframes flick{0%,94%,100%{opacity:1}95%{opacity:.6}97%{opacity:1}98%{opacity:.75}}
+#hud{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;z-index:3;font-size:13px;color:#c9c6bf;text-shadow:0 1px 6px #000}
+#clock{font-size:20px;font-weight:700;color:var(--gold);letter-spacing:.1em}
+#place{margin-top:2px;color:#9d9aa3;font-size:12px}
+#hudBtn{width:38px;height:38px;padding:0;font-size:18px}
+#portrait{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:200px;height:300px;z-index:1;pointer-events:none}
+#portrait .sil{position:absolute;inset:0;background:linear-gradient(180deg,#111 0%,#1d1d22 55%,#050505 100%);border-radius:100px 100px 20px 20px/120px 120px 20px 20px;box-shadow:inset 0 0 40px #000;opacity:.92}
+#portrait .sil::before{content:"";position:absolute;width:86px;height:100px;left:57px;top:-20px;background:#17161b;border-radius:50%}
+#portrait .nm{position:absolute;bottom:-26px;width:100%;text-align:center;font-size:12px;letter-spacing:.3em;color:#777}
+#box{position:absolute;left:0;right:0;bottom:0;height:40%;min-height:250px;z-index:4;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(6,6,8,.94) 22%);padding:26px 20px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;cursor:pointer}
+#name{display:none;align-self:flex-start;background:var(--red2);border:1px solid var(--red);padding:3px 14px;font-size:14px;font-weight:700;letter-spacing:.1em;margin-bottom:8px}
+#txt{flex:1;overflow-y:auto;font-size:16px;line-height:1.85;white-space:pre-wrap;word-break:break-word;color:#e6e3dc;padding-right:4px}
+#next{align-self:flex-end;color:var(--red);font-size:14px;opacity:0;transition:.3s}
+#next.on{opacity:1;animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(3px)}}
+#ctl{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+#ctl .btn{flex:1;min-width:64px}
+#ctl .btn.on{border-color:var(--gold);color:var(--gold)}
+#choices{position:absolute;left:0;right:0;bottom:0;z-index:6;display:none;flex-direction:column;gap:10px;padding:18px 20px calc(18px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.96) 30%)}
+#choices.on{display:flex}
+#wait{text-align:center;color:var(--mute);font-size:13px;letter-spacing:.1em;margin-bottom:2px}
+#wait b{color:var(--gold)}
+/* overlays */
+.ov{position:absolute;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(0,0,0,.9);text-align:center;padding:30px}
+.ov.on{display:flex;animation:fade .8s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.ov h2{font-size:46px;margin:0;letter-spacing:.14em;color:var(--red);text-shadow:0 0 22px rgba(179,18,46,.8)}
+.ov h3{font-size:30px;margin:0;letter-spacing:.2em;color:var(--gold)}
+.ov p{color:var(--mute);margin:0;line-height:1.7;max-width:320px}
+.ov .btn{width:min(260px,80%)}
+.ov-skull{width:110px;height:110px;border:2px solid var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--red);font-size:44px;box-shadow:0 0 30px rgba(179,18,46,.5)}
+/* ---------- SCREENS: slots / settings ---------- */
+.page{padding:22px 18px;gap:14px;overflow-y:auto;background:radial-gradient(ellipse at 50% 0%,#14060a,#000 55%)}
+.page-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.page-hd h2{margin:0;font-size:22px;letter-spacing:.14em}
+.page-hd .btn{width:auto}
+.card{position:relative;background:linear-gradient(160deg,#121216,#050507);border:1px solid #262630;border-radius:6px;overflow:hidden;padding:14px;display:flex;flex-direction:column;gap:8px}
+.card .thumb{height:96px;border-radius:4px;position:relative;overflow:hidden;border:1px solid #222}
+.card .thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,#000)}
+.card .row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#aaa}
+.card h4{margin:0;font-size:16px;letter-spacing:.06em}
+.card .meta{font-size:12px;color:var(--mute);line-height:1.6}
+.bar{height:4px;background:#1c1c22;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red2),var(--red))}
+.tag{font-size:11px;padding:2px 8px;border:1px solid #444;border-radius:3px;color:#bbb}
+.tag.over{border-color:var(--red);color:var(--red)}
+.empty{color:var(--mute);text-align:center;font-size:13px;padding:14px 0}
+.cards-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.char{display:flex;gap:10px;align-items:center}
+.char .av{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#2a2a33,#050507);border:1px solid #333;display:flex;align-items:center;justify-content:center;font-weight:700;color:#777;flex:none}
+.char.lock{opacity:.6}
+.char.lock .av{filter:grayscale(1)}
+.slider{width:100%;accent-color:var(--red)}
+.lbl{display:flex;justify-content:space-between;font-size:14px;color:#ccc;margin-bottom:6px}
+.hist{overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:12px;width:100%;text-align:left}
+.hist div{border-bottom:1px solid #1d1d24;padding-bottom:8px;line-height:1.7}
+.hist b{color:var(--gold)}
+/* modal */
+#modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.78);padding:24px}
+#modal.on{display:flex}
+#modal .box{width:min(380px,100%);max-height:80%;background:#08080a;border:1px solid var(--red);box-shadow:0 0 40px rgba(179,18,46,.35);padding:22px;display:flex;flex-direction:column;gap:14px;border-radius:6px}
+#modal h3{margin:0;color:var(--red);letter-spacing:.1em}
+#modal p{margin:0;color:#ccc;line-height:1.7;font-size:14px}
+#modal .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#modal .box.hist-box{width:min(440px,100%);max-height:88vh;max-height:88dvh}
+#modal .box.hist-box .hist{max-height:none;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 8px 4px 2px;gap:0}
+#modal .box.hist-box .hist div{padding:12px 4px;font-size:15px;line-height:1.8}
+#modal .box.hist-box .acts{grid-template-columns:1fr;flex:none}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- MAIN MENU -->
+<section id="menu" class="scr on">
+  <div class="brand">
+    <small>PSYCHOLOGICAL HORROR</small>
+    <h1>CZN <span>HORROR</span> 1</h1>
+    <p>ไม่ควรเปิดหน้าต่างนี้ตอนดึก</p>
+  </div>
+  <div class="menu-btns">
+    <button class="btn pri" onclick="openSlots('new')">START GAME</button>
+    <button class="btn" onclick="cont()">CONTINUE</button>
+    <button class="btn" onclick="openSlots('load')">LOAD GAME</button>
+    <button class="btn" onclick="show('settings')">SETTINGS</button>
+    <button class="btn" onclick="show('credits')">CREDITS</button>
+  </div>
+  <div class="foot">ตัวเลือกจะส่งผลต่อเส้นทาง · บันทึกอัตโนมัติ</div>
+</section>
+
+<!-- PLAY -->
+<section id="play" class="scr">
+  <div id="bg" class="bg-black"></div>
+  <div id="vig"></div>
+  <div id="portrait"><div class="sil"></div><div class="nm" id="chName">SUNG</div></div>
+  <div id="hud">
+    <div><div id="clock">16:17</div><div id="place"></div></div>
+    <button class="btn sm" id="hudBtn" onclick="openMenu()">☰</button>
+  </div>
+  <div id="box" onclick="advance()">
+    <div id="name"></div>
+    <div id="txt"></div>
+    <div id="next">▼</div>
+    <div id="ctl" onclick="event.stopPropagation()">
+            <button class="btn sm" onclick="openHist()">HISTORY</button>
+      <button class="btn sm" onclick="openMenu()">MENU</button>
+    </div>
+  </div>
+  <div id="choices"></div>
+
+  <div class="ov" id="over">
+    <div class="ov-skull">✕</div>
+    <h2>GAME OVER</h2>
+    <p>ความมืดกลืนกินทุกอย่าง ทุกช้อยที่ผ่านมาถูกเก็บไว้ในช่องบันทึกแล้ว</p>
+    <button class="btn pri" onclick="retry()">RETRY</button>
+    <button class="btn" onclick="toMenu()">MAIN MENU</button>
+  </div>
+  <div class="ov" id="soon">
+    <h3>COMING SOON</h3>
+    <p>เนื้อเรื่องส่วนนี้ยังไม่เปิดให้เล่น</p>
+    <button class="btn pri" onclick="toMenu()">MAIN MENU</button>
+  </div>
+  <div class="ov" id="menuOv">
+    <h3>MENU</h3>
+    <button class="btn" onclick="saveHere()">SAVE GAME</button>
+    <button class="btn" onclick="openSlots('load',true)">LOAD GAME</button>
+    <button class="btn" onclick="openHist()">HISTORY</button>
+    <button class="btn" onclick="show('settings',true)">SETTINGS</button>
+    <button class="btn pri" onclick="toMenu()">MAIN MENU</button>
+    <button class="btn" onclick="closeMenu()">กลับไปเล่นต่อ</button>
+  </div>
+</section>
+
+<!-- SAVE SLOTS -->
+<section id="slots" class="scr">
+  <div class="page" style="flex:1">
+    <div class="page-hd"><h2 id="slotTitle">SAVE</h2><button class="btn sm" onclick="back()">BACK</button></div>
+    <div id="charSel" style="display:none;flex-direction:column;gap:10px">
+      <div class="card char"><div class="av">S</div><div style="flex:1"><h4>ซุง (Sung)</h4><div class="meta">นักเรียนมัธยมปลาย · เรียนเก่ง · ชอบทำตัวลึกลับ</div></div><span class="tag">เล่นได้</span></div>
+      <div class="card char lock"><div class="av">A</div><div style="flex:1"><h4>เอเนีย (Aenia)</h4><div class="meta">ยังไม่เปิดให้เล่น</div></div><span class="tag">COMING SOON</span></div>
+      <p class="meta" style="color:var(--mute);font-size:12px;margin:0">เลือกช่องบันทึกด้านล่างเพื่อเริ่มเกมใหม่</p>
+    </div>
+    <div id="slotList" style="display:flex;flex-direction:column;gap:14px"></div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="scr">
+  <div class="page" style="flex:1">
+    <div class="page-hd"><h2>SETTINGS</h2><button class="btn sm" onclick="back()">BACK</button></div>
+    <div class="card" style="gap:16px">
+      <div><div class="lbl"><span>เสียงเพลงประกอบ</span><span id="volV">30%</span></div><input class="slider" type="range" min="0" max="100" value="30" id="vol" oninput="setVol(this.value)"></div>
+      <div><div class="lbl"><span>เสียงประกอบฉาก</span><span id="sfxV">50%</span></div><input class="slider" type="range" min="0" max="100" value="50" id="sfx" oninput="setSfx(this.value)"></div>
+      <div><div class="lbl"><span>ความเร็วการพิมพ์</span><span id="spdV">ปกติ</span></div><input class="slider" type="range" min="8" max="60" value="28" id="spd" oninput="setSpd(this.value)"></div>
+      <button class="btn" id="muteB" onclick="toggleMute()">เปิด/ปิดเสียงบรรยากาศ</button>
+    </div>
+  </div>
+</section>
+
+<!-- CREDITS -->
+<section id="credits" class="scr">
+  <div class="page" style="flex:1;text-align:center;justify-content:center">
+    <div class="page-hd" style="justify-content:flex-end"><button class="btn sm" onclick="back()">BACK</button></div>
+    <h2 style="letter-spacing:.2em;color:var(--red)">CZN HORROR 1</h2>
+    <p style="color:var(--mute);line-height:1.9">Game Design · Narrative · UI/UX · Full-stack<br>CCZNN16<br>Visual Novel · Choice-Based Story<br>เล่นบนมือถือและคอมพิวเตอร์<br><br>ขอบคุณทุกคนที่เล่นมาจนถึงตรงนี้<br>โดเนท 186-2-65779-5 กสิกรไทย</p>
+  </div>
+</section>
+
+</div>
+
+<div id="modal"><div class="box"><h3 id="mT"></h3><p id="mB"></p><div class="acts"><button class="btn" onclick="closeM()">ยกเลิก</button><button class="btn pri" id="mOk">ยืนยัน</button></div></div></div>
+
+<script>
+/* ================= SCRIPT ================= */
+const CH1='Chapter 1';
+const SCN={
+s_start:{t:"16:17",p:"ห้องเรียน",bg:"school",ch:CH1,L:[["","เสียงออดเลิกเรียนดังขึ้น นักเรียนทยอยเดินออกจากห้องเรียน"],["","ซุงเก็บหนังสือใส่กระเป๋า วันนี้เป็นอีกวันที่ไม่มีอะไรพิเศษ เขาตั้งใจจะกลับไปพักผ่อนเหมือนทุกวัน"],["","โทรศัพท์สั่นขึ้น"],["ไมค์","ซุงวันนี้ว่างไหม อยากชวนมึงไปแทงสนุ๊กว่ะ"]],
+ c:[{t:"ไม่ว่างว่ะ...",n:"s_home"},{t:"ชิ ชวนคนอื่นสิวะ",n:"s_home"},{t:"เออๆ เดะกูไป กูขอไปหาเอเนียก่อน",n:"s_aenia"},{t:"ไปดิ่เว้ย...",n:"s_snk"}]},
+s_aenia:{t:"16:25",p:"ห้องชีววิทยา",bg:"hall",L:[["","ซุงเดินไปหาเอเนียที่ห้องชีววิทยา เธอกำลังจดโน้ตอยู่คนเดียว"],["เอเนีย","ซุงมาแล้วเหรอ มาถามเรื่องไหนอีกล่ะ"],["ซุง","เรื่องเซลล์ประสาทอ่ะ มันจำยากจริงๆ"],["เอเนีย","ก็บอกแล้วไงว่าให้นึกภาพมันเป็นสายไฟ...แค่นี้เอง"],["","เธอยิ้มนิดๆ โดยไม่ได้มองหน้า ซุงรู้สึกว่าบรรยากาศในห้องเงียบลงอย่างประหลาด"]],n:"s_home"},
+s_snk:{t:"16:40",p:"ร้านสนุ๊กเกอร์",bg:"snk",L:[["","ร้านสนุ๊กเกอร์ไฟเหลืองอ่อน กลิ่นชอล์กลอยอยู่ในอากาศ"],["ไมค์","โห ซุงมึงเล่นเก่งขึ้นอีกแล้ว ชนะอีกรอบแล้วนะ"],["แบงค์","เล่นเก่งแบบนี้ สงสัยเรียนก็เก่งจนน่ากลัว"],["ช้อน","มึงก็อย่าเพิ่งกลัวไปเลย กูเล่นกับมึงรอบหน้า"],["","ทุกคนหัวเราะ ซุงกวาดลูกสุดท้ายลงหลุมอย่างนิ่งๆ"]],c:[{t:"แซวไมค์ว่าแพ้เพราะเล่นห่วย",r:[["ไมค์","เฮ้ย มึงอย่าพูดแบบนั้นดิ"]],n:"s_mom"},{t:"ชมแบงค์ว่าช็อตนิ่งขึ้น",r:[["แบงค์","ก็ซ้อมมาเยอะอยู่นะเว้ย"]],n:"s_mom"},{t:"ทะเลาะกับช้อนเรื่องแต้ม",r:[["ช้อน","มึงเอาจริงใช่ไหมวะ"],["","ทุกคนหัวเราะ สุดท้ายก็คืนดีกันเหมือนเดิม"]],n:"s_mom"}]},
+s_mom:{t:"18:12",p:"ร้านสนุ๊กเกอร์",bg:"snk",L:[["","โทรศัพท์ของซุงสั่นอีกครั้ง ชื่อ \"แม่\" ขึ้นบนหน้าจอ"]],c:[{t:"รับสาย",r:[["แม่","ซุง อยู่ไหนลูก?"],["ซุง","อยู่ข้างนอกครับแม่"],["แม่","กลับบ้านด้วยนะ วันนี้กลับมาตอนหนึ่งทุ่ม"],["ซุง","โอเคๆ อะไรของแม่เนี่ย รู้แล้วหน่า"]],n:"s_ghost"},{t:"ตัดสาย",n:"s_ghost"}]},
+s_ghost:{t:"18:40",p:"ตึกร้าง",bg:"ghost",L:[["","ช้อนชวนทุกคนไปเดินดูตึกร้างหลังร้านสนุ๊ก บันไดเหล็กเป็นสนิม ลมพัดผ่านช่องหน้าต่างจนเกิดเสียงหวีด"],["ไมค์","เมื่อปีก่อนมีคนเห็นผู้หญิงไม่มีหน้ายืนอยู่ตรงระเบียงชั้นสาม...ไม่มีหน้าจริงๆ นะเว้ย"],["แบงค์","พอเถอะ อย่าเล่าต่อ กูกลัวแล้ว"],["ช้อน","ของกูเรื่องผีหัวขาด มันหัวหลุดลงมากลิ้งตามบันได...แต่ก็ไม่ค่อยน่ากลัวหรอก"],["","ซุงรู้สึกว่าเรื่องนี้ไม่ได้น่ากลัวเท่าไร แต่สังเกตเห็นว่าแบงค์ไม่กล้ามองไปที่ประตูบันได"]],c:[{t:"ถามช้อนว่าผีหัวขาดเล่าจบหรือยัง",r:[["ช้อน","ยังไม่จบเลยมึง มีต่อตอนมันไล่ตามอีก"]],n:"s_plate"},{t:"บอกให้พอได้แล้ว",r:[["ไมค์","ก็ได้ๆ เดี๋ยวเล่าต่อตอนดื่มน้ำ"]],n:"s_plate"}]},
+s_plate:{t:"19:10",p:"ตึกร้าง",bg:"ghost",L:[["ซุง","มีเรื่องหนึ่งที่กูรู้มานานแล้ว...ผู้หญิงคนหนึ่งดูแลจาน 10 ใบ วันหนึ่งจานหายไปใบหนึ่ง เหลือแค่ 9 ใบ"],["","เสียงลมหยุดไปพักใหญ่ ทุกคนนิ่งเงียบ"],["ซุง","เธอกลับมานับจานทุกคืน...หนึ่ง...สอง...สาม...สี่..."],["ซุง","ห้า...หก...เจ็ด...แปด..."],["ซุง","ใบที่ 9...ทำไมมีแค่ 9 ใบ"],["","เพล้ง!!! เสียงจานแตกดังขึ้นจากชั้นบน ทุกคนสะดุ้งพร้อมกัน"]],c:[{t:"วิ่งหนี",n:"s_home"},{t:"เดินเข้าไปหาเสียง",n:"s_cry"}]},
+s_cry:{t:"19:20",p:"ชั้นสองของตึกร้าง",bg:"ghost",L:[["","ซุงเดินขึ้นบันไดไปตามเสียง เจอเอเนียนั่งกอดเข่าอยู่มุมห้อง ไหล่สั่นเป็นจังหวะ"],["ซุง","เอเนีย? มาทำอะไรตรงนี้?"],["เอเนีย","ฮึก...ไม่มีอะไรหรอก"],["","ซุงสังเกตเห็นเศษกระเบื้องแตกกระจายอยู่ใกล้เท้าของเธอ"],["เอเนีย","ฉันเดินสะดุดเองน่ะ...เลยทำจานแตก ขอโทษนะ"],["","ซุงนั่งลงข้างๆ แล้วพูดเบาๆ จนเธอค่อยๆ หยุดสะอื้น ทั้งสองนั่งเงียบกันอยู่สักพักโดยไม่มีใครรีบลุก"],["ซุง","ไปส่งที่บ้านดีกว่า ดึกแล้ว"],["เอเนีย","...ขอบคุณนะซุง"]],n:"s_home"},
+s_home:{t:"20:30",p:"บ้านของซุง",bg:"home",ch:CH1,L:[["","ซุงกลับถึงบ้าน กลิ่นกับข้าวจากห้องครัวลอยมาตั้งแต่หน้าประตู"],["แม่","ไปอาบน้ำก่อนแล้วกันลูก เดี๋ยวกินข้าวพร้อมกัน"],["","ซุงอาบน้ำในห้องน้ำที่ไฟสลัว แล้วได้ยินเสียงนาฬิกาเดินอยู่ในความเงียบ"]],n:"s_knock"},
+s_knock:{t:"22:10",p:"หน้าห้องนอน",bg:"room",L:[["","ซุงนั่งอยู่บนเตียง เสียงฝนเบาๆ เคาะกระจกหน้าต่าง"],["","ก๊อก...ก๊อก...ก๊อก"],["แม่","ซุงลูก แม่เข้าไปได้ไหม"],["","น้ำเสียงของแม่ฟังดูปกติ แต่ซุงรู้สึกว่ามีอะไรไม่ถูก บางอย่างในอากาศทำให้ขนลุก"]],c:[{t:"ให้แม่เข้ามา",n:"A1"},{t:"ไม่ให้แม่เข้ามา",n:"B1"}]},
+/* ---------- ROUTE A ---------- */
+A1:{t:"02:35",p:"ห้องนอน",bg:"room",route:"A",L:[["","ซุงฝันว่าแม่ถูกรถชนกลางถนนที่เปียกฝน เขาสะดุ้งตื่นขึ้นมาในความมืด"],["","เตียงขยับเองเบาๆ ราวกับมีใครนั่งลงที่ปลายเตียง"],["","ก๊อก...ก๊อก...เสียงเคาะประตูดังขึ้นอีกครั้ง โดยที่ไม่มีใครอยู่หน้าห้อง"],["","โทรศัพท์บนหมอนสว่างขึ้น มีรูปถ่ายที่เขาไม่เคยถ่ายปรากฏอยู่ในแกลเลอรี"]],c:[{t:"เปิดดูรูปในโทรศัพท์",r:[["","ในรูปคือแม่ยืนอยู่ปลายเตียง ทั้งที่ในห้องนี้มีแค่ซุงคนเดียว"]],n:"A2"},{t:"ปิดโทรศัพท์แล้วนอนต่อ",n:"A2"}]},
+A2:{t:"07:45",p:"โรงเรียน · เข้าแถว",bg:"school",route:"A",L:[["","ซุงถึงโรงเรียนตอนเช้า เสียงเพลงชาติดังจากลำโพง ทุกคนยืนตรงเคารพธงชาติ"],["","แต่ซุงไม่มีสมาธิเลย ความคิดวนกลับไปที่แม่และรูปในโทรศัพท์"]],c:[{t:"ไปหามิว",n:"A3"},{t:"ไปหาอาเรีย",n:"C1"},{t:"เข้าห้องเรียน",n:"A3"}]},
+A3:{t:"17:00",p:"บ้านของซุง",bg:"home",route:"A",L:[["","ซุงกลับถึงบ้าน แต่แม่ไม่หันมาคุยด้วยเลย เธอนั่งอยู่หน้าโทรทัศน์ที่ปิดอยู่"],["","ซุงรู้สึกเหงาและหงอยขึ้นมาอย่างบอกไม่ถูก"]],n:"A4"},
+A4:{t:"17:43",p:"บ้านของซุง",bg:"home",route:"A",L:[["","โทรศัพท์สั่น ข้อความจากเอเนีย"],["เอเนีย","ซุง ว่างไหม ไปกินไอติมกันมั้ย"],["","ซุงรู้สึกดีใจขึ้นมาทันทีจนเผลอยิ้ม"]],c:[{t:"ไปกินไอติม",r:[["","เอเนียยิ้มให้ ไอติมละลายบนมือทั้งสองคน บรรยากาศอบอุ่นและไม่รีบร้อน"],["ซุง","กลับบ้านก่อนสองทุ่มนะ เดี๋ยวแม่รอ"]],n:"A5"},{t:"ไม่ไป",n:"A6"}]},
+A5:{t:"20:00",p:"บ้านของซุง",bg:"home",route:"A",L:[["","ซุงกลับถึงบ้านตอนสองทุ่ม แต่บ้านเงียบผิดปกติ ไม่มีแม่อยู่ในบ้านเลย"]],n:"A7"},
+A6:{t:"19:00",p:"ห้องนั่งเล่น",bg:"home",route:"A",L:[["","แม่เดินเข้ามาหาซุงช้าๆ ใบหน้าของเธอมีรอยยิ้มที่ผิดรูปไปจากเดิม"]],c:[{t:"เดินหนี",n:"A7"},{t:"ถามแม่ว่า \"แม่ทำหน้าอะไรเนี่ย\"",r:[["แม่","ยิ้มกว้างกว่าเดิม...กว้างจนมุมปากฉีกออกไปถึงแก้ม"]],n:"A7"}]},
+A7:{t:"20:00",p:"บ้านของซุง",bg:"home",route:"A",L:[["","ซุงพยายามตามหาแม่ทั่วบ้าน ทุกห้องเปิดไฟทิ้งไว้ แต่กลับไม่พบแม่อยู่ที่ไหนเลย"],["","เสียงน้ำหยดจากห้องน้ำดังเป็นจังหวะเดียวกับเสียงหัวใจของเขา"]],n:"A8"},
+A8:{t:"20:30",p:"บ้านของซุง",bg:"home",route:"A",L:[["","แม่เดินกลับเข้ามาในบ้าน ผมยุ่งกระเซอะกระเซิง ใบหน้าซีดเผือดและยิ้มค้างอยู่อย่างไม่เป็นธรรมชาติ"],["แม่","ลูกรู้มั้ยทำไมแม่เป็นแบบนี้"]],c:[{t:"\"ไม่รู้.....ครับ...\"",r:[["แม่","(โกรธจัด เสียงแหลมขึ้นทันที) แม่โกรธมากนะ!"]],n:"A9"},{t:"\"โดนรถชนหรอครับ....\"",r:[["แม่","ยิ้มกว้างอย่างหลอนๆ...แล้วโน้มตัวลงมาใกล้หน้าซุงช้าๆ"]],n:"A9"},{t:"\"เอิ่ม...\"",r:[["","ไฟในบ้านดับวูบ เสียงกระจกแตกดังมาจากทุกทิศ ซุงได้ยินเสียงหัวเราะเบาๆ ของใครบางคนอยู่ใกล้ๆ"]],n:"A9"},{t:"\"อย่าล้อกันเล่นสิแม่\"",r:[["แม่","แม่ไม่ได้ล้อเล่นน้าาาาาา"]],n:"A9"}]},
+A9:{t:"20:45",p:"ห้องน้ำ",bg:"bath",route:"A",L:[["","ซุงเดินตามเสียงไปยังห้องน้ำ พื้นกระเบื้องเต็มไปด้วยเลือดที่ไหลเป็นสาย"],["","\"ครื้ด... ครื้ด...\""],["","เสียงลากบางอย่างกับพื้นดังขึ้นอย่างช้าๆ"],["","แม่เดินกลับมาอีกครั้ง โดยที่ผิวหนังของเธอดูเหมือนไม่ใช่คนเป็นๆ \"ครื๊ด....ครื้ดดด\""],["แม่","แม่สวยมั้ยคะ"]],c:[{t:"\"สวย\"",r:[["","แม่ยิ้มอย่างพอใจ แล้วค่อยๆ จางหายไปในความมืด ทิ้งไว้เพียงกลิ่นคาวของเลือด"],["ซุง","แม่...?"]],n:"A_end"},{t:"\"ไม่สวย\"",n:"A10"}]},
+A10:{t:"21:00",p:"ห้องน้ำ",bg:"bath",route:"A",L:[["แม่","นี่ขนาดแม่โดนรถชน ยังต้องมาเสียใจกับที่ลูกว่าแม่ไม่สวยอีกเนี่ยนะ"],["","เสียงร้องไห้ของแม่ดังก้องไปทั่วห้อง ปนกับเสียงหัวเราะที่แหลมจนแสบแก้วหู"],["","ไฟกระพริบ แล้วทุกอย่างกลับมาเงียบอีกครั้ง"],["แม่","ลาก่อนนะลูก...แม่ต้องไปแล้ว"],["","ร่างของแม่ค่อยๆ หายไปจากหน้าประตูห้องน้ำ"]],n:"A_end"},
+A_end:{t:"21:10",p:"บ้านของซุง",bg:"room",route:"A",coming:true,L:[["","ซุงนั่งทรุดลงกับพื้น น้ำตาไหลโดยไม่รู้ตัว ความทรงจำของแม่ซ้อนทับกับความหวาดกลัวที่ยังไม่จางหาย"],["","จบช่วงนี้ด้วยข้อความ COMING SOON"]]},
+/* ---------- ROUTE B ---------- */
+B1:{t:"23:00",p:"ห้องนอน",bg:"room",route:"B",L:[["","แม่เดินออกจากห้องไปหลังจากซุงบอกว่าจะนอนแล้ว ไฟทางเดินดับลงเหลือเพียงแสงจากจอโทรศัพท์"],["","โทรศัพท์ดังขึ้น หมายเลขที่ไม่เคยเห็นมาก่อน"]],c:[{t:"รับสาย",r:[["ปลายสาย","กูจะฆ่ามึงไอซุง"]],n:"B2"},{t:"ตัดสาย",r:[["","ซุงกดตัดสายทันที แล้วหัวใจเต้นแรงจนได้ยินในหู"]],n:"B2"}]},
+B2:{t:"06:00",p:"ทางไปโรงเรียน",bg:"hall",route:"B",L:[["","ซุงอาบน้ำ แปรงฟัน แล้วออกเดินทางไปโรงเรียนตามปกติ"],["","ระหว่างทางมีชายสวมหน้ากากสองคนพุ่งออกมาจากซอย จับตัวซุงแล้วลากขึ้นรถตู้สีดำ"],["","ประตูรถปิดลงอย่างแรง ไม่มีใครในถนนรู้ว่าเกิดอะไรขึ้น"]],n:"B3"},
+B3:{t:"06:40",p:"คฤหาสน์ · ห้องโถง",bg:"mansion",route:"B",L:[["","คฤหาสน์เก่าสูงใหญ่ เพดานโถงสูงจนไม่เห็นยอด โคมไฟเหล็กห้อยแกว่งเบาๆ ทั้งที่ไม่มีลม"],["","ชายหน้ากากหัวหน้ากลุ่มเดินลงบันไดมาช้าๆ เสียงรองเท้ากระทบพื้นหินดังก้องไปทั่วโถง"],["หัวหน้าหน้ากาก","ฮ่าๆๆ ไปเชี่ยซุงเอ้ยมึงก็รู้ผีมันน่ากลัว"],["ซุง","(ในใจ) ไอนี่มันพูดถึงอะไรของมันวะ"],["หัวหน้าหน้ากาก","แกจะต้องหาทางหนีออกจากที่นี่ไปให้ได้"],["","เขาเดินออกไปทางประตูข้าง ปิดตามหลังอย่างเงียบเชียบ"]],n:"B4"},
+B4:{t:"07:10",p:"คฤหาสน์ · ทางเดิน",bg:"mansion",route:"B",L:[["","ซุงเดินสำรวจทางเดินยาวที่มีกรอบรูปเก่าแขวนเรียงรายทั้งสองข้าง ภาพบนกรอบเหมือนถูกขูดลบใบหน้าออกทุกภาพ"],["","เขาเดินไปหลายทางแต่กลับรู้สึกเหมือนวนกลับมาที่เดิม มีเงาปริศนาวูบผ่านอยู่ตรงมุมตา"],["","ซุงเห็นชายคนหนึ่งยืนนิ่งอยู่ปลายทางเดิน แล้วเขาก็หายไป"],["ช้อน","มึงก็โดนจับมาเหมือนกูใช่มั้ย อิเหี้ย"],["ซุง","เออดิวะ...อืมม...."]],n:"B5"},
+B5:{t:"07:30",p:"คฤหาสน์ · ห้องโถง",bg:"black",route:"B",L:[["","จู่ๆ ไฟในคฤหาสน์ดับลงทั้งหลัง เหลือเพียงความมืดสนิท"],["ช้อน","ซุง! อยู่ไหน! ซุง!"],["","ซุงได้ยินเสียงฝีเท้าเปล่าเดินเข้ามาใกล้ทุกที และเสียงบางอย่างลากไปกับพื้น"]],c:[{t:"วิ่งหนี",n:"B6"},{t:"ยืนนิ่งรอดูว่ามีอะไร",n:"B_go"}]},
+B6:{t:"07:35",p:"คฤหาสน์ · ทางเดิน",bg:"mansion",route:"B",L:[["","ซุงวิ่งสุดแรงผ่านทางเดินมืด เสียงกระแทกผนังดังตามหลังมาไม่หยุด"],["","ผีหัวขาดกลิ้งตามมาตามบันได ขณะที่เสียงนับจานดังแว่วมาจากห้องที่อยู่ข้างๆ \"หนึ่ง...สอง...สาม...\""],["ช้อน","ซุง! ทางนี้! บันไดขึ้นไป!"]],c:[{t:"วิ่งขึ้นบันได",n:"B7"},{t:"วิ่งเข้าห้องลึกลับทางซ้าย",n:"B_go"}]},
+B7:{t:"07:40",p:"คฤหาสน์ · หน้าต่างชั้นสาม",bg:"mansion",route:"B",L:[["","ซุงและช้อนมาถึงห้องที่มีหน้าต่างบานใหญ่ กระจกมีรอยร้าวแต่ยังพอเปิดออกได้"],["","ทั้งคู่หาทางลงจากอาคารและหนีออกมาอย่างหวุดหวิด ลูกน้องของกลุ่มหน้ากากเกือบสังเกตเห็นทั้งสอง"]],n:"B8"},
+B8:{t:"12:00",p:"ร้านกาแฟหน้าโรงเรียน",bg:"hall",route:"B",L:[["ช้อน","มึงคิดเหมือนกูไหม ว่าคนที่อยู่เบื้องหลังเรื่องนี้รู้จักพวกเรา"],["ซุง","หัวหน้ามันพูดคำว่า \"ผี\" ทุกครั้ง...เหมือนรู้ว่ากูกลัวอะไร"],["","ทั้งสองทบทวนทุกคำพูดและทุกภาพที่เห็น ซุงเริ่มนึกถึงใครคนหนึ่งที่กลัวเรื่องผีมาตลอด"],["","ในที่สุดทั้งคู่พบว่า หัวหน้ากลุ่มหน้ากากคือ แบงค์"],["","ปมของแบงค์คือความกลัวเรื่องผีที่ซุงกับช้อนเคยเล่า โดยเฉพาะเรื่องผีนับจานและผีหัวขาด แบงค์จึงจัดฉากทั้งหมดเพื่อให้ทั้งคู่ได้รู้สึกเหมือนที่ตัวเองกลัว และครอบครัวที่ร่ำรวยทำให้เขาจัดการได้ง่ายขึ้น"]],n:"B9"},
+B9:{t:"16:30",p:"สถานีตำรวจ",bg:"hall",route:"B",coming:true,L:[["","ซุงกับช้อนรวบรวมหลักฐานและแจ้งตำรวจ ตำรวจเข้าจัดการเรื่องทั้งหมด"],["","สุดท้ายแบงค์ถูกจับและถูกนำตัวไปยังสถานีตำรวจ"],["","จบช่วงนี้ด้วยข้อความ COMING SOON"]]},
+B_go:{t:"",p:"คฤหาสน์",bg:"black",route:"B",over:true,retry:"B2",L:[["","ซุงไม่ทันได้หนี ความมืดปิดลงมาทับทั้งตัว ก่อนที่เสียงหัวเราะจะเงียบลง"]]},
+/* ---------- ROUTE C ---------- */
+C1:{t:"08:00",p:"บ้านพักครูเก่า",bg:"old",route:"C",ch:CH1,L:[["","อาเรียเดินเข้ามาหาซุง แล้วจับมือดึงเขาไปยังบ้านพักครูแห่งหนึ่งที่อยู่ท้ายซอย"],["","บ้านหลังนั้นเก่ามาก ฝุ่นหนาเกาะทุกอย่าง ตะขาบตัวยาววิ่งผ่านใต้รองเท้า"],["อาเรีย","ช่วยฉันทำความสะอาดบ้านหลังนี้หน่อยได้ไหม"],["","เธอบอกว่าบ้านหลังนี้เป็นของครูสังคมศึกษาที่สนิทกับเธอมาก แต่ครูคนนั้นหายตัวไปประมาณสองปีแล้วโดยไม่มีใครรู้ว่าไปอยู่ที่ไหน"]],c:[{t:"ทำไมต้องให้กูมาช่วยด้วยเนี่ย",r:[["อาเรีย","เพราะไม่มีใครเข้ามาที่นี่อีกแล้ว...ฉันต้องการใครสักคนจริงๆ"]],n:"C_end"},{t:"ครูคนนี้หายไปไหนเหรอ",r:[["อาเรีย","ฉันก็อยากรู้เหมือนกัน..."]],n:"C_end"},{t:"สนิทกับครูคนนี้มากเลยเหรอ",r:[["อาเรีย","เขาเป็นคนเดียวที่เคยฟังฉันพูดจนจบ"]],n:"C_end"}]},
+C_end:{t:"08:30",p:"บ้านพักครูเก่า",bg:"old",route:"C",coming:true,L:[["","อาเรียเงียบไปครู่หนึ่ง ก่อนจะหันไปมองประตูที่ปิดอยู่ เหมือนมีบางอย่างอยู่หลังบานประตูนั้น"],["","จบช่วงนี้ด้วยข้อความ COMING SOON"]]}
+};
+
+/* ================= STORAGE (IndexedDB, 3 isolated slots) ================= */
+const DBP=new Promise((res,rej)=>{const r=indexedDB.open('czn-horror-1',1);r.onupgradeneeded=()=>r.result.createObjectStore('slots',{keyPath:'slotId'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function tx(mode,fn){const db=await DBP;return new Promise((res,rej)=>{const t=db.transaction('slots',mode);const q=fn(t.objectStore('slots'));t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error)})}
+const dbGet=id=>tx('readonly',s=>s.get(id));
+const dbPut=o=>tx('readwrite',s=>s.put(o));
+const dbDel=id=>tx('readwrite',s=>s.delete(id));
+const dbAll=()=>Promise.all([1,2,3].map(dbGet));
+const TOTAL=Object.keys(SCN).length;
+function fresh(id){return{slotId:id,character:'Sung',route:'-',chapter:CH1,currentScene:'s_start',choices:[],flags:{},gameOver:false,updatedAt:0,seen:[],progress:0,sceneTime:'16:17'}}
+
+/* ================= STATE ================= */
+const $=s=>document.querySelector(s);
+let st=null,queue=[],qi=0,onDone=null,typing=false,full='',pos=0,timer=null,auto=false,skip=false,choiceOn=false,hist=[],retryTo=null,mode='new',menuFrom=null,modalOk=null,waitTimer=null;
+let speed=28,ac=null,master=null;
+
+function show_(id){['menu','play','slots','settings','credits'].forEach(x=>$('#'+x).classList.toggle('on',x===id))}
+function show(id,fromPlay){if(fromPlay)$('#menuOv').classList.remove('on');show_(id)}
+function back(){show_(st&&$('#play').dataset.live==='1'?'play':'menu')}
+
+/* ================= AUDIO ================= */
+function audio(){if(ac)return;try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.3*.15;master.connect(ac.destination);const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=48;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=160;const l=ac.createOscillator();l.frequency.value=.15;const lg=ac.createGain();lg.gain.value=6;l.connect(lg);lg.connect(o.frequency);o.connect(f);f.connect(master);o.start();l.start()}catch(e){}}
+function setVol(v){$('#volV').textContent=v+'%';if(master)master.gain.value=v/100*.15}
+function setSpd(v){speed=+v;$('#spdV').textContent=v<20?'เร็ว':v>40?'ช้า':'ปกติ'}
+function toggleMute(){muted=!muted;if(master)master.gain.value=muted?0:$('#vol').value/100*.15;$('#muteB').textContent=muted?'เปิดเสียงบรรยากาศ':'ปิดเสียงบรรยากาศ'}
+
+/* ================= MODAL ================= */
+function ask(title,msg,ok,okTxt){$('#modal .box').classList.remove('hist-box');$('#mT').textContent=title;$('#mB').textContent=msg;$('#mOk').textContent=okTxt||'ยืนยัน';modalOk=ok;$('#mOk').onclick=()=>{closeM();ok&&ok()};$('#modal').classList.add('on')}
+function closeM(){$('#modal').classList.remove('on');$('#modal .box').classList.remove('hist-box')}
+
+/* ================= TEXT ENGINE ================= */
+function show_lines(lines,done){queue=lines;qi=0;onDone=done;nextLine()}
+function nextLine(){if(qi>=queue.length)return;const[sp,tx]=queue[qi++];$('#name').textContent=sp;$('#name').style.display=sp?'block':'none';hist.push([sp,tx]);if(hist.length>300)hist.shift();full=tx;pos=0;typing=true;$('#txt').textContent='';$('#next').classList.remove('on');tick()}
+function tick(){clearTimeout(timer);if(skip){finish();return}if(pos<full.length){pos++;$('#txt').textContent=full.slice(0,pos);timer=setTimeout(tick,speed)}else finish()}
+function finish(){clearTimeout(timer);if(typing){typing=false;$('#txt').textContent=full;if(qi>=queue.length&&onDone)$('#next').classList.add('on');if(auto||skip)timer=setTimeout(advance,skip?120:1700);return}}
+function advance(){if(choiceOn)return;if(typing){finish();return}if(qi<queue.length){nextLine();return}if(onDone){const d=onDone;onDone=null;$('#next').classList.remove('on');d()}}
+function toggleAuto(){auto=!auto;if(auto)skip=false;$('#bAuto').classList.toggle('on',auto);$('#bSkip').classList.toggle('on',skip);if(auto&&!typing)timer=setTimeout(advance,600)}
+function toggleSkip(){skip=!skip;if(skip)auto=false;$('#bSkip').classList.toggle('on',skip);$('#bAuto').classList.toggle('on',auto);if(skip&&!typing&&!choiceOn)timer=setTimeout(advance,120)}
+
+/* ================= SCENES ================= */
+async function saveNow(){if(!st)return;st.updatedAt=Date.now();st.progress=Math.round(st.seen.length/TOTAL*100);await dbPut(JSON.parse(JSON.stringify(st)))}
+function go(id){const s=SCN[id];if(!s)return;st.currentScene=id;if(s.route)st.route=s.route;if(s.ch)st.chapter=s.ch;if(s.t)st.sceneTime=s.t;if(!st.seen.includes(id))st.seen.push(id);$('#play').dataset.live='1';show_('play');$('#bg').className='bg-'+s.bg;$('#clock').textContent=s.t||'';$('#place').textContent=s.p||'';['over','soon','menuOv'].forEach(x=>$('#'+x).classList.remove('on'));$('#choices').classList.remove('on');choiceOn=false;$('#next').classList.remove('on');saveNow();
+  if(s.L&&s.L.length)show_lines(s.L,()=>end(s));else end(s)}
+function end(s){if(s.over){st.gameOver=true;saveNow();retryTo=s.retry;$('#over').classList.add('on');return}
+  if(s.coming){st.flags.comingSoon=s.route;saveNow();$('#soon').classList.add('on');return}
+  if(s.c&&s.c.length){showChoices(s.c);return}
+  if(s.n){$('#next').classList.add('on');onDone=()=>go(s.n)}}
+function showChoices(list){choiceOn=true;const box=$('#choices');box.innerHTML='<div id="wait"></div>';box.classList.add('on');
+  const btns=list.map(c=>{const b=document.createElement('button');b.className='btn';b.textContent=c.t;b.disabled=true;b.onclick=()=>pick(c);box.appendChild(b);return b});
+  let left=5;const w=$('#wait');const up=()=>{w.innerHTML=left>0?'รอ <b>'+left+'</b> วินาที ก่อนเลือก...':'เลือกได้แล้ว';};up();
+  clearInterval(waitTimer);waitTimer=setInterval(()=>{left--;up();if(left<=0){clearInterval(waitTimer);btns.forEach(b=>b.disabled=false);setTimeout(()=>w.textContent='',600)}},1000)}
+function pick(c){if(!choiceOn)return;choiceOn=false;clearInterval(waitTimer);$('#choices').classList.remove('on');$('#choices').innerHTML='';st.choices.push({scene:st.currentScene,choice:c.t,at:Date.now()});
+  if(c.r&&c.r.length){show_lines(c.r,()=>go(c.n))}else go(c.n);saveNow()}
+function retry(){if(!st)return;st.gameOver=false;go(retryTo||'B2')}
+
+/* ================= NEW / CONTINUE / LOAD / SAVE ================= */
+function openSlots(m,fromPlay){mode=m;const t={new:'START GAME · เลือกช่อง',load:'LOAD GAME',save:'SAVE GAME'};$('#slotTitle').textContent=t[m];$('#charSel').style.display=m==='new'?'flex':'none';show_('slots');renderSlots()}
+async function renderSlots(){const all=await dbAll();const list=$('#slotList');list.innerHTML='';
+  [1,2,3].forEach(i=>{const d=all[i-1];const el=document.createElement('div');el.className='card';
+    if(!d){el.innerHTML=`<div class="row"><h4>ช่อง ${i}</h4><span class="tag">ว่าง</span></div><div class="thumb bg-black"></div><div class="meta">ยังไม่มีข้อมูลบันทึก</div><div class="cards-btns">${mode==='new'?`<button class="btn pri" data-a="new" data-i="${i}">NEW GAME</button>`:`<button class="btn" disabled>${mode==='save'?'SAVE GAME':'LOAD GAME'}</button>`}${mode==='save'?`<button class="btn pri" data-a="save" data-i="${i}">SAVE GAME</button>`:''}</div>`}
+    else{const s=SCN[d.currentScene]||{};const dt=d.updatedAt?new Date(d.updatedAt).toLocaleString('th-TH'):'-';
+      el.innerHTML=`<div class="row"><h4>ช่อง ${i}</h4>${d.gameOver?'<span class="tag over">GAME OVER</span>':'<span class="tag">'+(d.character||'Sung')+'</span>'}</div><div class="thumb bg-${s.bg||'black'}"></div><div class="meta">เส้นทาง: ${d.route} · ${d.chapter}<br>ฉาก: ${s.p||'-'} · เวลาในเรื่อง ${d.sceneTime||'-'}<br>บันทึกเมื่อ ${dt}</div><div class="bar"><i style="width:${d.progress||0}%"></i></div><div class="meta">ความคืบหน้า ${d.progress||0}% · ตัวเลือก ${d.choices.length} ครั้ง</div><div class="cards-btns">${mode==='new'?`<button class="btn pri" data-a="new" data-i="${i}">NEW GAME</button>`:''}${mode==='load'?`<button class="btn pri" data-a="load" data-i="${i}">LOAD GAME</button>`:''}${mode==='save'?`<button class="btn pri" data-a="save" data-i="${i}">SAVE GAME</button>`:''}<button class="btn" data-a="del" data-i="${i}">DELETE SAVE</button></div>`}
+    list.appendChild(el)});
+  list.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>slotAct(b.dataset.a,+b.dataset.i,all[+b.dataset.i-1]))}
+function slotAct(a,i,d){
+  if(a==='new'){const doIt=()=>{st=fresh(i);if(window.pickedChar==='Enia'){st.character='Enia';st.currentScene='NA1'}audio();go(st.currentScene)};d?ask('เริ่มเกมใหม่?',`ช่อง ${i} มีข้อมูลเซฟอยู่ การเริ่มเกมใหม่จะลบข้อมูลในช่องนี้เท่านั้น ช่องอื่นจะไม่ได้รับผลกระทบ`,doIt,'เริ่มใหม่'):doIt()}
+  if(a==='load'&&d){st=d;audio();go(d.currentScene)}
+  if(a==='save'){const doIt=async()=>{st.slotId=i;await dbPut(JSON.parse(JSON.stringify(st)));closeM();alert_('บันทึกลงช่อง '+i+' แล้ว');renderSlots()};d?ask('เขียนทับช่อง '+i+'?',`ช่อง ${i} มีข้อมูลอยู่แล้ว ต้องการเขียนทับหรือไม่`,doIt,'เขียนทับ'):doIt()}
+  if(a==='del'&&d){ask('ลบข้อมูลช่อง '+i+'?','ข้อมูลในช่องนี้จะหายไปถาวร ช่องอื่นจะไม่ถูกลบ',async()=>{await dbDel(i);renderSlots()},'ลบ')}
+}
+function alert_(msg){$('#mT').textContent='สำเร็จ';$('#mB').textContent=msg;$('#mOk').textContent='ตกลง';$('#mOk').onclick=closeM;$('#modal').classList.add('on')}
+async function cont(){const all=(await dbAll()).filter(Boolean).sort((a,b)=>b.updatedAt-a.updatedAt);if(!all.length){ask('ยังไม่มีข้อมูล','ยังไม่มีช่องบันทึกที่สามารถทำต่อได้ กรุณาเริ่ม NEW GAME ก่อน',null,'ตกลง');return}st=all[0];audio();go(st.currentScene)}
+function saveHere(){closeMenu();openSlots('save',true)}
+function openMenu(){if(!st)return;choiceOn||$('#menuOv').classList.add('on')}
+function closeMenu(){$('#menuOv').classList.remove('on')}
+function toMenu(){if(st)saveNow();clearTimeout(timer);typing=false;onDone=null;choiceOn=false;auto=false;skip=false;['over','soon','menuOv'].forEach(x=>$('#'+x).classList.remove('on'));$('#play').dataset.live='0';show_('menu')}
+function openHist(){const h=hist.slice(-60).map(([s,t])=>`<div>${s?'<b>'+s+'</b>　':''}${t}</div>`).join('')||'<div>ยังไม่มีประวัติ</div>';$('#mT').textContent='HISTORY';$('#mB').innerHTML=`<div class="hist">${h}</div>`;$('#mOk').textContent='ปิด';$('#mOk').onclick=closeM;$('#modal .box').classList.add('hist-box');$('#modal').classList.add('on');const hb=$('#modal .hist');if(hb)hb.scrollTop=hb.scrollHeight}
+</script>
+<script src="story-a.js"></script>
+<script src="story-b.js"></script>
+<script src="story-c.js"></script>
+<script src="story-a2.js"></script>
+<script src="story-b2.js"></script>
+<script src="story-c2.js"></script>
+<script src="story-d.js"></script>
+<script src="story-extra.js"></script>
+<script src="story-extra-b.js"></script>
+<script src="story-aff.js"></script>
+<script src="story-secret.js"></script>
+<script src="story-a2-route.js"></script>
+<script src="story-a3.js"></script>
+<script src="story-a4.js"></script>
+<script src="story-c3.js"></script>
+<script src="story-d2.js"></script>
+<script src="story-b3.js"></script>
+<script src="story-b4.js"></script>
+<script src="story-end-linear.js"></script>
+<script src="story-enia.js"></script>
+<script src="audio.js"></script>
+<script src="ui.js"></script>
+<script src="story-enia-visuals.js"></script>
+<script src="horror.js"></script>
+<script src="episodes-enia.js"></script>
+<script src="art.js"></script>
+</body>
+</html>
